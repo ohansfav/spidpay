@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-fabu#w6*ws28bjdc3^se+%s!8(_g#@k+j7^ji-6-v1&-!#@(nl
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['spidplay.com','server-ip-goes-here']
+ALLOWED_HOSTS = ['spidplay.com','www.spidplay.com']
 
 
 # Application definition
@@ -121,6 +121,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_ROOT = BASE_DIR / 'media'
