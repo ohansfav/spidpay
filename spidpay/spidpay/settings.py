@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-fabu#w6*ws28bjdc3^se+%s!8(_g#@k+j7^ji-6-v1&-!#@(nl
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost','spidplay.com','www.spidplay.com']
+ALLOWED_HOSTS = ['localhost','127.0.0.1','spidplay.com','www.spidplay.com']
 
 
 # Application definition
@@ -76,13 +76,7 @@ WSGI_APPLICATION = 'spidpay.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        #'ENGINE': 'django.db.backends.postgresql',
         'NAME': BASE_DIR / 'db.sqlite3',
-        'NAME': 'spidpaydb',
-        'USER': 'postgres',
-        'PASSWORD': 'Sp!dpay123',
-        'HOST': 'localhost',
-        'PORT': '5432',
     }
 }
 
@@ -105,6 +99,8 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+
+LOGIN_URL = '/login/'
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/

@@ -8,3 +8,15 @@ python-dotenv==1.2.1
 sqlparse==0.5.4
 typing_extensions==4.15.0
 tzdata==2025.2
+
+# remember to use
+# runserver 
+# To start the development server
+# ..\venv\Scripts\Activate.ps1
+# python manage.py runserver
+# & "C:/Users/ohanu/OneDrive/Desktop/spidpay project/spidpay/.venv/Scripts/python.exe" "C:\Users\ohanu\OneDrive\Desktop\spidpay project\spidpay\spidpay\manage.py" runserver
+
+
+# Login with:
+# Username: testuser or arinze
+# PIN: 1234
