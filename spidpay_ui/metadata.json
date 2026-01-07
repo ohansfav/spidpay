@@ -1,0 +1,8 @@
+{
+  "name": "SpidPay AI-Native Fintech",
+  "description": "A Web4-style AI-native financial operating system featuring intent-based payments, prediction markets, and AI-driven deal intelligence. Demo only, no real money involved.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
