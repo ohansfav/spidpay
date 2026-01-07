@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Spidpay MVP</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        /* MAIN LAYOUT */
+        body { font-family: 'Segoe UI', sans-serif; background: #e0e5ec; display: flex; justify-content: center; height: 100vh; align-items: center; margin: 0; }
+        .phone { background: #f8f9fa; width: 350px; height: 700px; border-radius: 40px; position: relative; padding: 20px; box-shadow: 0 30px 60px rgba(0,0,0,0.3); border: 10px solid #222; overflow: hidden; display: flex; flex-direction: column; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-top: 10px; }
+        h1 { margin: 0; color: #302b63; font-size: 1.5rem; }
+        .user-icon { width: 35px; height: 35px; background: #302b63; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem; }
+
+        .balance-card { background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); color: white; padding: 30px; border-radius: 25px; text-align: center; margin-bottom: 30px; box-shadow: 0 10px 25px rgba(48, 43, 99, 0.4); }
+        .balance-label { font-size: 0.8rem; opacity: 0.8; letter-spacing: 1px; text-transform: uppercase; }
+        .balance-amount { font-size: 2.5rem; font-weight: bold; margin-top: 5px; }
+
+        /* INPUTS */
+        .actions { flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+        .mic-btn { width: 90px; height: 90px; border-radius: 50%; border: none; font-size: 35px; cursor: pointer; background: white; box-shadow: 0 10px 20px rgba(0,0,0,0.1); color: #302b63; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+        .mic-btn.listening { background: #ff4757; color: white; animation: pulse 1.5s infinite; }
+        .cam-btn { font-size: 0.9rem; background: transparent; border: 2px solid #ddd; padding: 8px 20px; border-radius: 20px; color: #666; font-weight: bold; cursor: pointer; }
+        #status { color: #666; font-size: 0.9rem; height: 20px; text-align: center; margin-bottom: 10px; }
+
+        .input-area { background: white; border-radius: 30px; padding: 5px 5px 5px 20px; display: flex; align-items: center; width: 100%; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-top: auto; margin-bottom: 10px; box-sizing: border-box; }
+        .text-input { border: none; outline: none; flex-grow: 1; font-size: 1rem; color: #333; }
+        .send-btn { background: #302b63; color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-left: 10px; }
+
+        /* MODAL STYLES */
+        .modal { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 100; backdrop-filter: blur(5px); }
+        .modal-content { background: white; padding: 25px; border-radius: 20px; width: 85%; text-align: center; animation: slideUp 0.3s ease-out; }
+        
+        /* The Details Box */
+        .details-box { background: #f4f4f9; padding: 15px; border-radius: 10px; margin: 15px 0; text-align: left; border-left: 5px solid #302b63; }
+        .detail-row { margin-bottom: 8px; font-size: 0.95rem; display: flex; justify-content: space-between; border-bottom: 1px solid #e0e0e0; padding-bottom: 5px; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { color: #666; font-size: 0.85rem; }
+        .detail-val { font-weight: bold; color: #333; text-align: right;}
+
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        .btn { padding: 12px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; flex: 1; }
+        .btn-yes { background: #302b63; color: white; }
+        .btn-no { background: #e0e0e0; color: #333; }
+
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); } 70% { box-shadow: 0 0 0 20px rgba(255, 71, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); } }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        #camera-input { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="phone">
+    <div class="header">
+        <h1>Spidpay</h1>
+        <div class="user-icon">U</div>
+    </div>
+
+    <div class="balance-card">
+        <div class="balance-label">Total Balance</div>
+        <div class="balance-amount">₦{{ wallet.balance }}</div>
+    </div>
+
+    <div class="actions">
+        <p id="status">Tap Mic or Type to Pay</p>
+        <button id="mic" class="mic-btn">🎤</button>
+        
+        <button class="cam-btn" onclick="document.getElementById('camera-input').click()">
+            📷 Scan Receipt / Card
+        </button>
+        <input type="file" id="camera-input" accept="image/*" capture="environment" onchange="handleImage(this)">
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="text-cmd" class="text-input" placeholder="e.g. 5000 to Francis" onkeypress="handleEnter(event)">
+        <button class="send-btn" onclick="processText()">➤</button>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title">Confirm Transfer</h3>
+            
+            <p id="confirm-msg" style="color: #555; margin-bottom: 5px;">...</p>
+
+            <div id="details-box" class="details-box" style="display:none;">
+                <div class="detail-row">
+                    <span class="detail-label">BANK</span>
+                    <span class="detail-val" id="val-bank">Access Bank</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">ACCOUNT</span>
+                    <span class="detail-val" id="val-acct">0095000000</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">NAME</span>
+                    <span class="detail-val" id="val-name">Francis Arinze Okoye</span>
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn btn-no" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-yes" onclick="finishTransaction()">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const micBtn = document.getElementById('mic');
+    const statusText = document.getElementById('status');
+    const modal = document.getElementById('modal');
+    const detailsBox = document.getElementById('details-box');
+    const modalTitle = document.getElementById('modal-title');
+    const confirmMsg = document.getElementById('confirm-msg');
+    const textInput = document.getElementById('text-cmd');
+
+    // --- DEMO CONFIG ---
+    const DEMO_MODE = true; 
+
+    // 1. TEXT LOGIC
+    function processText() {
+        const text = textInput.value;
+        if(!text) return;
+        statusText.innerText = "Searching...";
+        sendToBackend(text, "Text");
+        textInput.value = ""; 
+    }
+    function handleEnter(e) { if(e.key === 'Enter') processText(); }
+
+    // 2. VOICE LOGIC
+    micBtn.onclick = function() {
+        micBtn.classList.add('listening');
+        statusText.innerText = "Listening...";
+
+        if (DEMO_MODE) {
+            setTimeout(() => {
+                micBtn.classList.remove('listening');
+                statusText.innerText = "Processing Voice...";
+                // Simulate "Voice" sending text to backend
+                sendToBackend("send 5000 to Arinze", "Voice");
+            }, 2000);
+        } else {
+            startRealMic();
+        }
+    };
+
+    // 3. CAMERA LOGIC
+    function handleImage(input) {
+        if (input.files && input.files[0]) {
+            statusText.innerText = "Scanning Image...";
+            setTimeout(() => {
+                statusText.innerText = "Account Found!";
+                // Fake Data for OCR Demo
+                const fakeOCRData = {
+                    bank_name: "Access Bank",
+                    account_number: "0095000000",
+                    account_name: "Francis Arinze Okoye"
+                };
+                showModal("Scan Result", "Do you want to pay this account?", fakeOCRData);
+            }, 1500);
+        }
+    }
+
+    // SHARED BACKEND CALL
+    function sendToBackend(text, type) {
+        fetch('/process-voice/', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ transcript: text })
+        })
+        .then(res => res.json())
+        .then(data => {
+             if(data.status === 'success') {
+                 // Pass the data object (bank, name, acct) to the modal
+                 showModal("Confirm Transfer", data.message, data.data);
+             } else {
+                 statusText.innerText = data.message;
+            }
+        });
+    }
+
+    function showModal(title, msg, data) {
+        modalTitle.innerText = title;
+        confirmMsg.innerText = msg;
+        
+        if (data) {
+            // Populate the box with the data from Python (or OCR)
+            document.getElementById('val-bank').innerText = data.bank_name;
+            document.getElementById('val-acct').innerText = data.account_number;
+            document.getElementById('val-name').innerText = data.account_name;
+            detailsBox.style.display = "block";
+        } else {
+            detailsBox.style.display = "none";
+        }
+        
+        modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        modal.style.display = 'none';
+        statusText.innerText = "Tap Mic or Type to Pay";
+    }
+
+    function finishTransaction() {
+        fetch('/execute-transaction/', { method: 'POST' })
+        .then(() => {
+            alert("Transfer Successful! 🚀");
+            location.reload();
+        });
+    }
+
+    // Real Mic Function
+    function startRealMic() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) { alert("Voice not supported"); return; }
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'en-NG';
+        recognition.start();
+        recognition.onresult = function(event) {
+            micBtn.classList.remove('listening');
+            const transcript = event.results[0][0].transcript;
+            sendToBackend(transcript, "Voice");
+        };
+    }
+</script>
+
+</body>
+</html>
