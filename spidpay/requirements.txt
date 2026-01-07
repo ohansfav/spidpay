@@ -16,7 +16,7 @@ tzdata==2025.2
 # python manage.py runserver
 # & "C:/Users/ohanu/OneDrive/Desktop/spidpay project/spidpay/.venv/Scripts/python.exe" "C:\Users\ohanu\OneDrive\Desktop\spidpay project\spidpay\spidpay\manage.py" runserver
 
-
+#WE ADD THIS AND PUSH AGAIN
 # Login with:
 # Username: testuser or arinze
 # PIN: 1234
