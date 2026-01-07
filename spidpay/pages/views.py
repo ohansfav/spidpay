@@ -6,13 +6,10 @@ from .models import Account, Transaction
 from django.db import transaction as db_transaction
 
 # Create your views here.
-<<<<<<< HEAD
-@login_required
-=======
 def base(request):
     return render(request, "pages/base.html") 
 
->>>>>>> ea33043bc1260662e6b0611486297dc64c3379b5
+@login_required
 def home(request):
     account = Account.objects.filter(user=request.user).first()
     try:

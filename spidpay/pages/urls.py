@@ -1,9 +1,5 @@
 from django.urls import path
-<<<<<<< HEAD
-from .views import home, about, transfer, login_view
-=======
-from .views import base, home, about
->>>>>>> ea33043bc1260662e6b0611486297dc64c3379b5
+from .views import base, home, about, transfer, login_view
 
 urlpatterns = [
     path('base/', base, name="base"),
