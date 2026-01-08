@@ -1,0 +1,462 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}SpidPay Dashboard{% endblock %}
+
+{% block extra_head %}
+<style>
+    body {
+        background-color: #0a0a0a;
+        color: #ffffff;
+        font-family: 'Inter', sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+
+    .dashboard-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 20px 0;
+        border-bottom: 1px solid #333;
+    }
+
+    .dashboard-header h1 {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 600;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .user-name {
+        font-weight: 500;
+    }
+
+    .status {
+        background: #28a745;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+    }
+
+    .settings-btn {
+        background: #333;
+        border: 1px solid #555;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+
+    .metric-card {
+        background: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 12px;
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .metric-label {
+        font-size: 0.9rem;
+        color: #888;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .metric-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .metric-change {
+        font-size: 0.9rem;
+        color: #28a745;
+    }
+
+    .metric-status {
+        font-size: 0.9rem;
+        color: #888;
+    }
+
+    .metric-icon {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        font-size: 1.5rem;
+        opacity: 0.5;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+        margin-bottom: 40px;
+    }
+
+    .portfolio-section, .node-section {
+        background: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 12px;
+        padding: 24px;
+    }
+
+    .portfolio-section h3, .node-section h3 {
+        margin: 0 0 8px 0;
+        font-size: 1.3rem;
+    }
+
+    .portfolio-section p, .node-section p {
+        color: #888;
+        margin-bottom: 20px;
+    }
+
+    .time-buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .time-btn {
+        background: #333;
+        border: 1px solid #555;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .time-btn.active {
+        background: #28a745;
+        border-color: #28a745;
+    }
+
+    .chart-placeholder {
+        height: 200px;
+        position: relative;
+        background: #0a0a0a;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .chart-line {
+        width: 80%;
+        height: 2px;
+        background: linear-gradient(90deg, #28a745, #20c997);
+        border-radius: 1px;
+    }
+
+    .chart-dots {
+        position: absolute;
+        top: 50%;
+        left: 10%;
+        right: 10%;
+        display: flex;
+        justify-content: space-between;
+        transform: translateY(-50%);
+    }
+
+    .chart-dots span {
+        width: 8px;
+        height: 8px;
+        background: #28a745;
+        border-radius: 50%;
+    }
+
+    .ledger-btn {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-bottom: 20px;
+    }
+
+    .node-status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .status-indicator {
+        width: 12px;
+        height: 12px;
+        background: #28a745;
+        border-radius: 50%;
+    }
+
+    .transactions-section {
+        background: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 30px;
+    }
+
+    .transaction-item {
+        display: flex;
+        align-items: center;
+        padding: 16px 0;
+        border-bottom: 1px solid #333;
+    }
+
+    .transaction-item:last-child {
+        border-bottom: none;
+    }
+
+    .transaction-icon {
+        width: 40px;
+        height: 40px;
+        background: #333;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 16px;
+        font-size: 1.2rem;
+    }
+
+    .transaction-details {
+        flex: 1;
+    }
+
+    .transaction-name {
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+
+    .transaction-date {
+        color: #888;
+        font-size: 0.9rem;
+    }
+
+    .transaction-amount {
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .transaction-amount.positive {
+        color: #28a745;
+    }
+
+    .transaction-amount.negative {
+        color: #ff6b6b;
+    }
+
+    .audit-section {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .audit-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 8px;
+        padding: 12px 24px;
+    }
+
+    .audit-icon {
+        color: #28a745;
+        font-size: 1.2rem;
+    }
+
+    .footer-info {
+        text-align: center;
+        color: #888;
+        border-top: 1px solid #333;
+        padding-top: 30px;
+    }
+
+    .footer-info h4 {
+        color: white;
+        margin-bottom: 10px;
+    }
+
+    .mobile-nav {
+        background: #1a1a1a !important;
+    }
+
+    @media (max-width: 768px) {
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .user-info {
+            flex-wrap: wrap;
+        }
+
+        .metrics-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Dashboard</h1>
+        <div class="user-info">
+            <span>SpidPay</span>
+            <span class="user-name">AT Alex Thompson</span>
+            <span class="status">PREMIUM BETA ● NODE ACTIVE</span>
+            <button class="settings-btn">SETTINGS</button>
+        </div>
+    </div>
+
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-label">LIQUID BALANCE</div>
+            <div class="metric-value">$12,450.80</div>
+            <div class="metric-icon">💰</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">MONTHLY OUTFLOW</div>
+            <div class="metric-value">$2,140.50</div>
+            <div class="metric-change">+12.4% VS LAST PERIOD</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">SYSTEM INTEGRITY</div>
+            <div class="metric-value">98.4</div>
+            <div class="metric-status">STABLE PROTOCOL</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">ESTIMATED YIELD</div>
+            <div class="metric-value">$1,420.12</div>
+            <div class="metric-status">AI-OPTIMIZED SIMULATION</div>
+        </div>
+    </div>
+
+    <div class="content-grid">
+        <div class="portfolio-section">
+            <h3>Portfolio Activity</h3>
+            <p>Weekly asset performance overview</p>
+            <div class="time-buttons">
+                <button class="time-btn active">1W</button>
+                <button class="time-btn">1M</button>
+                <button class="time-btn">1Y</button>
+            </div>
+            <div class="chart-placeholder">
+                <div class="chart-line"></div>
+                <div class="chart-dots">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="node-section">
+            <h3>Node Activity</h3>
+            <p>Real-time ledger updates</p>
+            <button class="ledger-btn">FULL LEDGER</button>
+            <div class="node-status">
+                <div class="status-indicator"></div>
+                <span>Active</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="transactions-section">
+        <div class="transaction-item">
+            <div class="transaction-icon">🛒</div>
+            <div class="transaction-details">
+                <div class="transaction-name">Amazon AI Store</div>
+                <div class="transaction-date">OCT 24, 2023</div>
+            </div>
+            <div class="transaction-amount negative">-$45.99</div>
+        </div>
+
+        <div class="transaction-item">
+            <div class="transaction-icon">💼</div>
+            <div class="transaction-details">
+                <div class="transaction-name">Salary Deposit</div>
+                <div class="transaction-date">OCT 23, 2023</div>
+            </div>
+            <div class="transaction-amount positive">+$4,500.00</div>
+        </div>
+
+        <div class="transaction-item">
+            <div class="transaction-icon">📺</div>
+            <div class="transaction-details">
+                <div class="transaction-name">Netflix Subscription</div>
+                <div class="transaction-date">OCT 22, 2023</div>
+            </div>
+            <div class="transaction-amount negative">-$15.99</div>
+        </div>
+
+        <div class="transaction-item">
+            <div class="transaction-icon">👤</div>
+            <div class="transaction-details">
+                <div class="transaction-name">Sarah Miller</div>
+                <div class="transaction-date">OCT 21, 2023</div>
+            </div>
+            <div class="transaction-amount negative">-$250.00</div>
+        </div>
+    </div>
+
+    <div class="audit-section">
+        <div class="audit-status">
+            <span class="audit-icon">✓</span>
+            <span>AI AUDIT: 0 DISCREPANCIES DETECTED</span>
+        </div>
+    </div>
+
+    <div class="footer-info">
+        <h4>SpidPay Protocol</h4>
+        <p>SpidPay is an experimental Web4 fintech prototype. All data is synthetic. AI outputs are for demonstration of intent-based architectures and do not represent actual financial standing.</p>
+    </div>
+</div>
+
+<!-- Mobile Menu -->
+<div class="d-md-none fixed-bottom mobile-nav">
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-around w-100">
+                <a href="{% url 'home' %}" class="btn btn-link text-light"><i class="bi bi-house"></i></a>
+                <a href="{% url 'transfer' %}" class="btn btn-link text-light"><i class="bi bi-arrow-left-right"></i></a>
+                <a href="{% url 'about' %}" class="btn btn-link text-light"><i class="bi bi-info-circle"></i></a>
+                <a href="{% url 'logout' %}" class="btn btn-link text-light"><i class="bi bi-box-arrow-right"></i></a>
+            </div>
+        </div>
+    </nav>
+</div>
+{% endblock %}
