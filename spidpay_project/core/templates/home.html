@@ -2,136 +2,183 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Spidpay Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spidpay App Demo</title>
     <style>
-        /* --- 1. CORE THEME --- */
+        /* --- 1. THE "DESKTOP" BACKGROUND --- */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, sans-serif;
+            background-color: #e0e5ec; /* Light gray background for desktop */
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- 2. THE PHONE FRAME (The App Container) --- */
+        .phone-frame {
+            width: 375px;          /* iPhone width */
+            height: 812px;         /* iPhone height */
+            background-color: #101014; /* Deep Black/Blue App Background */
+            border-radius: 40px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4); /* Big shadow to make it pop */
+            border: 10px solid #222; /* The Physical Phone Bezel */
+            position: relative;    /* Crucial for absolute positioning inside */
+            overflow: hidden;      /* Hides scrollbars outside the phone */
+            display: flex;
+            flex-direction: column;
+            color: white;
+        }
+
+        /* --- 3. SCROLLABLE CONTENT AREA --- */
+        .content-scroll {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-bottom: 90px; /* Space for bottom nav */
+            /* Hide Scrollbar */
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .content-scroll::-webkit-scrollbar { display: none; }
+
+        /* --- 4. APP STYLING (Dark Theme) --- */
         :root {
-            --bg-dark: #101014;       /* Deep Black/Blue background */
-            --card-dark: #1c1c24;     /* Slightly lighter for cards */
-            --primary-orange: #FF6B35; /* The specific orange from image */
-            --text-white: #ffffff;
+            --bg-dark: #101014;
+            --card-dark: #1c1c24;
+            --primary-orange: #FF6B35;
             --text-grey: #8a8a9e;
         }
-        
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body { margin: 0; font-family: 'Segoe UI', Roboto, Helvetica, sans-serif; background-color: var(--bg-dark); color: var(--text-white); height: 100vh; overflow: hidden; display: flex; justify-content: center; }
 
-        /* The Phone Container */
-        .app-container { width: 100%; max-width: 450px; height: 100%; background: var(--bg-dark); position: relative; display: flex; flex-direction: column; overflow-y: auto; padding-bottom: 80px; /* Space for bottom nav */ }
-
-        /* --- 2. HEADER SECTION --- */
-        .header { padding: 20px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        /* Header */
+        .header { padding: 25px 20px 10px 20px; display: flex; justify-content: space-between; align-items: center; }
         .user-profile { display: flex; align-items: center; gap: 10px; }
-        .avatar { width: 35px; height: 35px; background: #2c2c35; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--text-grey); }
-        .greeting { font-size: 1rem; font-weight: 600; }
+        .avatar { width: 40px; height: 40px; background: #2c2c35; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--text-grey); font-size: 1.2rem;}
+        .greeting { font-size: 1.1rem; font-weight: 600; }
+        .top-time { background: white; color: black; padding: 5px 15px; border-radius: 20px 0 0 20px; font-weight: bold; font-family: monospace; font-size: 1.3rem; margin-right: -20px; box-shadow: -5px 5px 10px rgba(0,0,0,0.2); }
 
-        /* --- 3. BALANCE CARD --- */
-        .balance-section { padding: 0 20px; margin-bottom: 20px; }
-        .savings-tag { background: #2c2c35; display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; color: var(--text-grey); margin-bottom: 10px; }
-        .hidden-balance { font-size: 2rem; letter-spacing: 5px; font-weight: bold; display: flex; align-items: center; gap: 10px; }
-        .eye-icon { font-size: 1rem; opacity: 0.5; }
+        /* Balance */
+        .balance-section { padding: 0 20px; margin-bottom: 25px; margin-top: 10px;}
+        .savings-tag { background: #2c2c35; display: inline-block; padding: 5px 12px; border-radius: 8px; font-size: 0.85rem; color: var(--text-grey); margin-bottom: 10px; }
+        .hidden-balance { font-size: 2.2rem; letter-spacing: 5px; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+        .eye-icon { font-size: 1.1rem; opacity: 0.5; }
         .book-balance { color: var(--text-grey); font-size: 0.9rem; margin-top: 5px; }
 
-        /* --- 4. ACTION BUTTONS --- */
-        .action-grid { display: flex; gap: 15px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; }
-        .action-btn { background: transparent; border: 1px solid var(--primary-orange); color: var(--primary-orange); padding: 10px 20px; border-radius: 25px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-        
-        /* --- 5. BANNER --- */
-        .promo-banner { margin: 25px 20px; background: var(--card-dark); padding: 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; position: relative; }
+        /* Actions */
+        .action-grid { display: flex; gap: 12px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; margin-bottom: 25px; }
+        .action-grid::-webkit-scrollbar { display: none; }
+        .action-btn { background: transparent; border: 1px solid var(--primary-orange); color: var(--primary-orange); padding: 12px 22px; border-radius: 25px; font-weight: 600; white-space: nowrap; font-size: 0.9rem; cursor: pointer; }
+
+        /* Banner */
+        .promo-banner { margin: 0 20px 25px 20px; background: var(--card-dark); padding: 15px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; position: relative; }
         .promo-text h4 { margin: 0 0 5px 0; font-size: 0.95rem; }
         .promo-text p { margin: 0; font-size: 0.8rem; color: var(--text-grey); }
-        .promo-btn { background: #3c2a2a; color: var(--primary-orange); border: none; padding: 8px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; margin-top: 10px; }
-        .close-promo { position: absolute; top: 10px; right: 10px; color: var(--text-grey); font-size: 1.2rem; }
+        .promo-btn { background: #3c2a2a; color: var(--primary-orange); border: none; padding: 8px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; margin-top: 10px; cursor: pointer;}
+        .close-promo { position: absolute; top: 10px; right: 10px; color: var(--text-grey); font-size: 1.2rem; cursor: pointer;}
 
-        /* --- 6. SHORTCUTS --- */
-        .shortcuts-title { padding: 0 20px; font-weight: bold; margin-bottom: 15px; }
+        /* Shortcuts */
+        .shortcuts-title { padding: 0 20px; font-weight: bold; margin-bottom: 15px; font-size: 1rem;}
         .shortcuts-grid { display: flex; justify-content: space-between; padding: 0 20px; margin-bottom: 30px; }
-        .shortcut-item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-        .icon-circle { width: 50px; height: 50px; border-radius: 50%; background: #24253e; display: flex; justify-content: center; align-items: center; font-size: 1.2rem; }
+        .shortcut-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+        .icon-circle { width: 55px; height: 55px; border-radius: 50%; background: #24253e; display: flex; justify-content: center; align-items: center; font-size: 1.3rem; transition: transform 0.1s; }
+        .shortcut-item:active .icon-circle { transform: scale(0.95); }
         .icon-orange { color: var(--primary-orange); border: 1px solid #3d2929; }
         .icon-blue { color: #5d5cde; background: #1e1e2d; }
         .sc-label { font-size: 0.75rem; color: var(--text-grey); }
 
-        /* --- 7. TRANSACTION HISTORY --- */
-        .history-section { background: var(--card-dark); border-radius: 20px 20px 0 0; padding: 20px; min-height: 200px; }
+        /* History */
+        .history-section { background: var(--card-dark); border-radius: 25px 25px 0 0; padding: 25px 20px 80px 20px; min-height: 200px; }
         .hist-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .hist-header h3 { margin: 0; font-size: 1.1rem; }
         .hist-header a { color: var(--text-grey); text-decoration: none; font-size: 0.9rem; }
         
-        .tx-date { font-size: 0.85rem; color: var(--text-grey); margin-bottom: 10px; }
-        .tx-row { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
-        .tx-icon { width: 40px; height: 40px; border-radius: 50%; background: #2c2c35; display: flex; justify-content: center; align-items: center; color: var(--primary-orange); }
+        .tx-date { font-size: 0.85rem; color: var(--text-grey); margin-bottom: 12px; margin-top: 15px; }
+        .tx-row { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; border-bottom: 1px solid #2c2c35; padding-bottom: 15px; }
+        .tx-row:last-child { border-bottom: none; }
+        .tx-icon { width: 45px; height: 45px; border-radius: 50%; background: #2c2c35; display: flex; justify-content: center; align-items: center; color: var(--primary-orange); font-size: 1.2rem; }
         .tx-details { flex-grow: 1; }
-        .tx-desc { font-weight: 500; font-size: 0.95rem; display: block; }
+        .tx-desc { font-weight: 500; font-size: 0.95rem; display: block; margin-bottom: 3px; }
         .tx-sub { font-size: 0.8rem; color: var(--text-grey); }
-        .tx-amt { font-weight: bold; }
+        .tx-amt { font-weight: bold; font-size: 1rem; }
 
-        /* --- 8. BOTTOM NAV --- */
-        .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 450px; background: #15161c; border-top: 1px solid #2c2c35; display: flex; justify-content: space-around; padding: 12px 0; z-index: 90; }
-        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--text-grey); font-size: 0.7rem; text-decoration: none; }
+        /* --- 5. BOTTOM NAVIGATION --- */
+        .bottom-nav { 
+            position: absolute; /* Pinned to bottom of Phone Frame */
+            bottom: 0; 
+            left: 0;
+            width: 100%; 
+            background: #15161c; 
+            border-top: 1px solid #2c2c35; 
+            display: flex; 
+            justify-content: space-around; 
+            padding: 15px 0 25px 0; /* Extra padding for iPhone home indicator */
+            z-index: 90; 
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-grey); font-size: 0.7rem; text-decoration: none; }
         .nav-item.active { color: var(--primary-orange); }
-        .nav-icon { font-size: 1.2rem; }
+        .nav-icon { font-size: 1.4rem; }
 
-        /* --- 9. THE BOT (Floating Action Button) --- */
+        /* --- 6. THE FLOATING BOT (Inside the App) --- */
         .bot-fab {
-            position: fixed;
-            bottom: 80px; /* Above nav bar */
-            right: 20px;
+            position: absolute; /* Absolute relative to Phone Frame */
+            bottom: 90px;       /* Above the nav bar */
+            right: 20px;        /* Right side */
             width: 65px;
             height: 65px;
-            background: linear-gradient(135deg, #00C6FF, #0072FF); /* Robot Blue */
+            background: linear-gradient(135deg, #00C6FF, #0072FF);
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
-            box-shadow: 0 5px 20px rgba(0, 114, 255, 0.4);
+            box-shadow: 0 5px 20px rgba(0, 114, 255, 0.5);
             border: 3px solid #fff;
             z-index: 100;
             cursor: pointer;
             transition: transform 0.2s;
         }
         .bot-fab:active { transform: scale(0.9); }
-        .bot-img { width: 40px; }
+        .bot-icon { font-size: 32px; }
 
-        /* --- 10. AI SHEET (Overlay) --- */
+        /* --- 7. AI SHEET (Inside the App) --- */
         .ai-sheet {
-            position: fixed;
+            position: absolute; /* Absolute relative to Phone Frame */
             bottom: 0;
             left: 0;
             width: 100%;
-            height: 0; /* Hidden by default */
+            height: 0;
             background: white;
             border-radius: 30px 30px 0 0;
             z-index: 200;
-            transition: height 0.3s ease-in-out;
+            transition: height 0.4s cubic-bezier(0.25, 1, 0.5, 1);
             overflow: hidden;
-            box-shadow: 0 -5px 50px rgba(0,0,0,0.5);
             display: flex;
             flex-direction: column;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
         }
-        .ai-sheet.open { height: 75vh; }
-        
-        .ai-header { padding: 20px; background: #f0f2f5; display: flex; justify-content: space-between; align-items: center; }
-        .ai-title { color: #333; font-weight: bold; font-size: 1.2rem; }
-        .close-ai { font-size: 1.5rem; color: #666; cursor: pointer; border: none; background: none; }
+        .ai-sheet.open { height: 85%; } /* Covers 85% of screen */
 
-        .ai-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 30px; overflow-y: auto; }
-        .ai-status { color: #555; font-size: 1.1rem; text-align: center; margin-top: 20px; }
-        
-        /* Mic Animation */
-        .mic-wrapper { width: 100px; height: 100px; background: #0072FF; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: white; font-size: 40px; cursor: pointer; box-shadow: 0 10px 30px rgba(0,114,255,0.3); }
+        .ai-header { padding: 20px; background: #f0f2f5; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; }
+        .ai-title { color: #333; font-weight: 700; font-size: 1.1rem; }
+        .close-ai { font-size: 2rem; color: #666; cursor: pointer; border: none; background: none; line-height: 1; }
+
+        .ai-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 20px; overflow-y: auto; color: #333; }
+        .ai-status { color: #555; font-size: 1.1rem; text-align: center; margin-top: 10px; font-weight: 500;}
+
+        /* Mic */
+        .mic-wrapper { width: 90px; height: 90px; background: #0072FF; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: white; font-size: 40px; cursor: pointer; box-shadow: 0 10px 25px rgba(0,114,255,0.4); margin-top: 20px;}
         .mic-wrapper.listening { animation: pulse 1.5s infinite; background: #ff4757; }
-        
-        /* Chat Input */
-        .chat-bar { width: 100%; display: flex; gap: 10px; margin-top: auto; padding-bottom: 20px; }
-        .chat-input { flex-grow: 1; padding: 15px; border-radius: 30px; border: 1px solid #ddd; background: #f9f9f9; outline: none; }
-        .chat-send { background: #0072FF; color: white; border: none; width: 50px; height: 50px; border-radius: 50%; cursor: pointer; }
 
-        /* Confirmation Box */
-        .confirm-box { width: 90%; background: #eef2f5; padding: 15px; border-radius: 15px; border-left: 5px solid #0072FF; display: none; margin-top: 20px; }
-        .detail-row { display: flex; justify-content: space-between; margin-bottom: 5px; color: #333; font-size: 0.9rem; }
-        .detail-val { font-weight: bold; }
-        .confirm-btn { width: 100%; background: #28a745; color: white; border: none; padding: 12px; border-radius: 10px; margin-top: 15px; font-weight: bold; cursor: pointer; }
+        /* Chat Input */
+        .chat-bar { width: 100%; display: flex; gap: 10px; margin-top: auto; padding-bottom: 10px; }
+        .chat-input { flex-grow: 1; padding: 15px; border-radius: 30px; border: 1px solid #ddd; background: #f9f9f9; outline: none; font-size: 1rem; }
+        .chat-send { background: #0072FF; color: white; border: none; width: 50px; height: 50px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; }
+
+        /* Result Box */
+        .confirm-box { width: 100%; background: #eef2f5; padding: 15px; border-radius: 15px; border-left: 5px solid #0072FF; display: none; box-sizing: border-box; }
+        .detail-row { display: flex; justify-content: space-between; margin-bottom: 8px; color: #333; font-size: 0.95rem; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-val { font-weight: bold; color: #000; }
+        .confirm-btn { width: 100%; background: #28a745; color: white; border: none; padding: 15px; border-radius: 12px; margin-top: 15px; font-weight: bold; cursor: pointer; font-size: 1rem; }
 
         @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); } 70% { box-shadow: 0 0 0 20px rgba(255, 71, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); } }
 
@@ -141,133 +188,133 @@
 </head>
 <body>
 
-<div class="app-container">
-    <div class="header">
-        <div class="user-profile">
-            <div class="avatar">👤</div>
-            <div class="greeting">Hello, Francis!</div>
-        </div>
-    </div>
-
-    <div class="balance-section">
-        <div class="savings-tag">Savings</div>
-        <div class="hidden-balance">
-            <span>••••</span> <span class="eye-icon">👁</span>
-        </div>
-        <div class="book-balance">Book balance •••</div>
-    </div>
-
-    <div class="action-grid">
-        <button class="action-btn">⊕ Fund account</button>
-        <button class="action-btn">≫ Transfer</button>
-        <button class="action-btn">≡ Account</button>
-    </div>
-
-    <div class="promo-banner">
-        <div class="promo-text">
-            <h4>Need higher limits?</h4>
-            <p>You can easily adjust them in your profile.</p>
-            <button class="promo-btn">Manage limits</button>
-        </div>
-        <div class="close-promo">×</div>
-    </div>
-
-    <div class="shortcuts-title">Shortcuts</div>
-    <div class="shortcuts-grid">
-        <div class="shortcut-item">
-            <div class="icon-circle icon-orange">◎</div>
-            <span class="sc-label">Near me</span>
-        </div>
-        <div class="shortcut-item">
-            <div class="icon-circle icon-blue">▲</div>
-            <span class="sc-label">Buy airtime</span>
-        </div>
-        <div class="shortcut-item">
-            <div class="icon-circle icon-blue">▼</div>
-            <span class="sc-label">Buy data</span>
-        </div>
-        <div class="shortcut-item">
-            <div class="icon-circle icon-blue">↻</div>
-            <span class="sc-label">FX Sales</span>
-        </div>
-    </div>
-
-    <div class="history-section">
-        <div class="hist-header">
-            <h3>Transaction history</h3>
-            <a href="#">See more ></a>
-        </div>
-        
-        {% for tx in transactions %}
-        <div class="tx-date">{{ tx.date }}</div>
-        <div class="tx-row">
-            <div class="tx-icon">≫</div>
-            <div class="tx-details">
-                <span class="tx-desc">{{ tx.desc }}</span>
-                <span class="tx-sub">{{ tx.type }}</span>
-            </div>
-            <div class="tx-amt {% if tx.status == 'credit' %}text-credit{% else %}text-debit{% endif %}">
-                {{ tx.amount }}
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-
-</div>
-
-<nav class="bottom-nav">
-    <a href="#" class="nav-item active">
-        <span class="nav-icon">🏠</span> Home
-    </a>
-    <a href="#" class="nav-item">
-        <span class="nav-icon">📦</span> Products
-    </a>
-    <a href="#" class="nav-item">
-        <span class="nav-icon">📷</span> Payments
-    </a>
-    <a href="#" class="nav-item">
-        <span class="nav-icon">≫</span> Transfers
-    </a>
-    <a href="#" class="nav-item">
-        <span class="nav-icon">📊</span> Finances
-    </a>
-</nav>
-
-<div class="bot-fab" onclick="toggleAI()">
-    <span style="font-size:30px">🤖</span>
-</div>
-
-<div id="ai-sheet" class="ai-sheet">
-    <div class="ai-header">
-        <div class="ai-title">Spidpay Assistant</div>
-        <button class="close-ai" onclick="toggleAI()">×</button>
-    </div>
+<div class="phone-frame">
     
-    <div class="ai-body">
-        <p id="ai-status" class="ai-status">How can I help you today?</p>
+    <div class="content-scroll">
+        <div class="header">
+            <div class="user-profile">
+                <div class="avatar">👤</div>
+                <div class="greeting">Hello, Favour!</div>
+            </div>
+            <div class="top-time">22:24</div>
+        </div>
+
+        <div class="balance-section">
+            <div class="savings-tag">Savings</div>
+            <div class="hidden-balance">
+                <span>••••</span> <span class="eye-icon">👁</span>
+            </div>
+            <div class="book-balance">Book balance •••</div>
+        </div>
+
+        <div class="action-grid">
+            <button class="action-btn">⊕ Fund account</button>
+            <button class="action-btn">≫ Transfer</button>
+            <button class="action-btn">≡ Account</button>
+        </div>
+
+        <div class="promo-banner">
+            <div class="promo-text">
+                <h4>Need higher limits?</h4>
+                <p>You can easily adjust them in your profile.</p>
+                <button class="promo-btn">Manage limits</button>
+            </div>
+            <div class="close-promo">×</div>
+        </div>
+
+        <div class="shortcuts-title">Shortcuts</div>
+        <div class="shortcuts-grid">
+            <div class="shortcut-item">
+                <div class="icon-circle icon-orange">◎</div>
+                <span class="sc-label">Near me</span>
+            </div>
+            <div class="shortcut-item">
+                <div class="icon-circle icon-blue">▲</div>
+                <span class="sc-label">Buy airtime</span>
+            </div>
+            <div class="shortcut-item">
+                <div class="icon-circle icon-blue">▼</div>
+                <span class="sc-label">Buy data</span>
+            </div>
+            <div class="shortcut-item">
+                <div class="icon-circle icon-blue">↻</div>
+                <span class="sc-label">FX Sales</span>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <div class="hist-header">
+                <h3>Transaction history</h3>
+                <a href="#">See more ></a>
+            </div>
+            
+            {% for tx in transactions %}
+            <div class="tx-date">{{ tx.date }}</div>
+            <div class="tx-row">
+                <div class="tx-icon">≫</div>
+                <div class="tx-details">
+                    <span class="tx-desc">{{ tx.desc }}</span>
+                    <span class="tx-sub">{{ tx.type }}</span>
+                </div>
+                <div class="tx-amt {% if tx.status == 'credit' %}text-credit{% else %}text-debit{% endif %}">
+                    {{ tx.amount }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div> <nav class="bottom-nav">
+        <a href="#" class="nav-item active">
+            <span class="nav-icon">🏠</span> Home
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">📦</span> Products
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">📷</span> Payments
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">≫</span> Transfers
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">📊</span> Finances
+        </a>
+    </nav>
+
+    <div class="bot-fab" onclick="toggleAI()">
+        <span class="bot-icon">🤖</span>
+    </div>
+
+    <div id="ai-sheet" class="ai-sheet">
+        <div class="ai-header">
+            <div class="ai-title">Spidpay Assistant</div>
+            <button class="close-ai" onclick="toggleAI()">×</button>
+        </div>
         
-        <div id="mic" class="mic-wrapper">
-            🎤
-        </div>
-        <div style="font-size: 0.8rem; color: #888;">Tap to speak or scan below</div>
+        <div class="ai-body">
+            <p id="ai-status" class="ai-status">How can I help you today?</p>
+            
+            <div id="mic" class="mic-wrapper">🎤</div>
+            <div style="font-size: 0.8rem; color: #888; margin-bottom: 20px;">Tap to speak</div>
 
-        <button style="border:1px solid #ddd; background:white; padding:10px 20px; border-radius:20px; display:flex; gap:10px; align-items:center;" onclick="document.getElementById('cam-input').click()">
-            📷 Scan Account Number
-        </button>
-        <input type="file" id="cam-input" accept="image/*" capture="environment" style="display:none" onchange="handleImage(this)">
+            <button style="border:1px solid #ddd; background:white; padding:10px 20px; border-radius:20px; display:flex; gap:10px; align-items:center; cursor: pointer; box-shadow: 0 5px 10px rgba(0,0,0,0.05);" onclick="document.getElementById('cam-input').click()">
+                📷 Scan Account Number
+            </button>
+            <input type="file" id="cam-input" accept="image/*" capture="environment" style="display:none" onchange="handleImage(this)">
 
-        <div id="result-box" class="confirm-box">
-            <div class="detail-row"><span>Bank:</span> <span id="r-bank" class="detail-val">...</span></div>
-            <div class="detail-row"><span>Acct:</span> <span id="r-acct" class="detail-val">...</span></div>
-            <div class="detail-row"><span>Name:</span> <span id="r-name" class="detail-val">...</span></div>
-            <button class="confirm-btn" onclick="finishTransaction()">Confirm Transfer</button>
-        </div>
+            <div id="result-box" class="confirm-box">
+                <div class="detail-row"><span>Bank</span> <span id="r-bank" class="detail-val">...</span></div>
+                <div class="detail-row"><span>Acct</span> <span id="r-acct" class="detail-val">...</span></div>
+                <div class="detail-row"><span>Name</span> <span id="r-name" class="detail-val">...</span></div>
+                <button class="confirm-btn" onclick="finishTransaction()">Confirm Transfer</button>
+            </div>
 
-        <div class="chat-bar">
-            <input type="text" id="text-cmd" class="chat-input" placeholder="Type '5000 to Francis'..." onkeypress="handleEnter(event)">
-            <button class="chat-send" onclick="processText()">➤</button>
+            <div class="chat-bar">
+                <input type="text" id="text-cmd" class="chat-input" placeholder="Type '5000 to Francis'..." onkeypress="handleEnter(event)">
+                <button class="chat-send" onclick="processText()">➤</button>
+            </div>
         </div>
     </div>
+
 </div>
 
 <script>
@@ -277,7 +324,6 @@
     const resultBox = document.getElementById('result-box');
     const textInput = document.getElementById('text-cmd');
     
-    // DEMO MODE for video
     const DEMO_MODE = true; 
 
     // 1. OPEN/CLOSE AI
@@ -300,7 +346,6 @@
                 sendToBackend("send 5000 to Arinze");
             }, 2000);
         } else {
-            // Your real mic logic here if needed
             startRealMic();
         }
     }
@@ -320,7 +365,6 @@
         if (input.files && input.files[0]) {
             aiStatus.innerText = "Scanning...";
             setTimeout(() => {
-                // Fake OCR result
                 populateResult({
                     bank_name: "Access Bank", 
                     account_number: "0095000000", 
@@ -358,7 +402,7 @@
         fetch('/execute-transaction/', { method: 'POST' })
         .then(() => {
             alert("Transfer Successful!");
-            toggleAI(); // Close sheet
+            toggleAI(); 
             resultBox.style.display = "none";
             aiStatus.innerText = "How can I help you today?";
         });
