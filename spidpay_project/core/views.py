@@ -14,7 +14,7 @@ def home(request):
     transactions = [
         {'date': '09 December', 'desc': 'Via Ussd-mtn 101ct000000..', 'type': 'Transfer', 'amount': '-5,000.00', 'status': 'debit'},
         {'date': '08 December', 'desc': 'Airtime Purchase', 'type': 'Utility', 'amount': '-1,000.00', 'status': 'debit'},
-        {'date': '05 December', 'desc': 'Favour Okoye', 'type': 'Credit', 'amount': '+50,000.00', 'status': 'credit'},
+        {'date': '05 December', 'desc': 'Francis Okoye', 'type': 'Credit', 'amount': '+50,000.00', 'status': 'credit'},
     ]
     
     return render(request, 'home.html', {'wallet': wallet, 'transactions': transactions})
