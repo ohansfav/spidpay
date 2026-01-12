@@ -19,7 +19,8 @@
         .site-name{
             color:#00C6FF;
             font-weight:bold;
-            margin:15px 0 6px 12px;
+            margin:15px 0 0 12px;
+            font-size:18px;
         }
 
         /* --- 2. THE PHONE FRAME (The App Container) --- */
@@ -67,7 +68,6 @@
         .savings-tag { background: #2c2c35; display: inline-block; padding: 5px 12px; border-radius: 8px; font-size: 0.85rem; color: var(--text-grey); margin-bottom: 10px; }
         .hidden-balance { font-size: 2.2rem; letter-spacing: 5px; font-weight: bold; display: flex; align-items: center; gap: 10px; }
         .eye-icon { font-size: 1.1rem; opacity: 0.5; }
-        .book-balance { color: var(--text-grey); font-size: 0.9rem; margin-top: 5px; }
 
         /* Actions */
         .action-grid { display: flex; gap: 12px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; margin-bottom: 25px; }
@@ -216,7 +216,6 @@
             <div class="hidden-balance">
                 <span>••••</span> <span class="eye-icon">👁</span>
             </div>
-            <div class="book-balance">Book balance •••</div>
         </div>
 
         <div class="action-grid">
@@ -395,7 +394,7 @@
         resultBox.style.display = "none";
         
         // Reset the text to let the user try again
-        aiStatus.innerText = "Cancelled. How else can I help?";
+        aiStatus.innerHTML = "<span style='color:red'>Cancelled. How else can I help?</span>";
         
         // Optional: Clear the chat input if they typed something
         textInput.value = "";
@@ -412,13 +411,13 @@
             if(data.status === 'success') {
                 populateResult(data.data, data.message);
             } else {
-                aiStatus.innerText = data.message;
+                aiStatus.innerHTML = "<span style='color:red'>"+data.message+"</span>";
             }
         });
     }
 
     function populateResult(data, msg) {
-        aiStatus.innerText = msg;
+        aiStatus.innerHTML = "<span style='color:green'>"+msg+"</span>";
         document.getElementById('r-bank').innerText = data.bank_name;
         document.getElementById('r-acct').innerText = data.account_number;
         document.getElementById('r-name').innerText = data.account_name;
