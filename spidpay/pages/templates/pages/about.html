@@ -1,0 +1,40 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}About SpidPay{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 40px; max-width: 800px;">
+    <div class="card" style="background-color: #1a1a1a; border: 1px solid #333;">
+        <div class="card-body p-5">
+            <h1 class="mb-4" style="color: #28a745; font-weight: 700;">About SpidPay</h1>
+
+            <h3 style="color: #20c997; margin-top: 2rem;">What is SpidPay?</h3>
+            <p>
+                SpidPay is an intelligent payment platform designed to revolutionize how you send and receive money. 
+                With our AI-powered system, you can make payments through multiple channels including voice, text, email, and our smart checkout.
+            </p>
+
+            <h3 style="color: #20c997; margin-top: 2rem;">Features</h3>
+            <ul>
+                <li><strong>Voice Payments:</strong> Simply speak to make transactions</li>
+                <li><strong>Text-Based Transfers:</strong> Send money via text messages</li>
+                <li><strong>Email Integration:</strong> Request and send payments through email</li>
+                <li><strong>Smart Checkout:</strong> Intelligent checkout experience</li>
+                <li><strong>Secure Transactions:</strong> Bank-grade security for all your payments</li>
+            </ul>
+
+            <h3 style="color: #20c997; margin-top: 2rem;">Security</h3>
+            <p>
+                Your financial security is our top priority. We use industry-standard encryption and multi-factor authentication 
+                to ensure your money and personal information are always protected.
+            </p>
+
+            <hr style="border-color: #333; margin: 2rem 0;">
+
+            <div style="text-align: center;">
+                <a href="{% url 'home' %}" class="btn btn-success">Back to Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

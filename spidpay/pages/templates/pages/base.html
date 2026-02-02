@@ -37,6 +37,87 @@
             color: #888;
             border-top: 1px solid #333;
         }
+
+        /* Voice Bubble Styles */
+        .voice-bubble {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(40, 167, 69, 0.3);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .voice-bubble:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(40, 167, 69, 0.4);
+        }
+
+        .voice-bubble.listening {
+            background: linear-gradient(135deg, #ff6b6b, #ff4757);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .voice-bubble i {
+            color: white;
+            font-size: 24px;
+        }
+
+        .voice-modal {
+            position: fixed;
+            bottom: 150px;
+            right: 20px;
+            width: 300px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            z-index: 1001;
+            display: none;
+        }
+
+        .voice-modal.show {
+            display: block;
+        }
+
+        .voice-status {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .voice-text {
+            color: #28a745;
+            font-weight: 500;
+        }
+
+        .voice-commands {
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .voice-commands ul {
+            margin: 10px 0 0 0;
+            padding-left: 20px;
+        }
+
+        .voice-commands li {
+            margin-bottom: 5px;
+        }
     </style>
 
     {% block extra_head %}{% endblock %}
@@ -52,6 +133,7 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
+                    {% if not minimal_nav %}
                     <li class="nav-item">
                         <a class="nav-link" href="#features">Features</a>
                     </li>
@@ -61,9 +143,21 @@
                     <li class="nav-item">
                         <a class="nav-link" href="#">Developers</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">Sign In</a>
-                    </li>
+                    {% endif %}
+                    {% if user.is_authenticated %}
+                        {% if not minimal_nav %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'credentials' %}">Credentials</a>
+                        </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Sign In</a>
+                        </li>
+                    {% endif %}
                 </ul>
             </div>
         </div>
@@ -74,37 +168,321 @@
     {% block content %}{% endblock %}
 </main>
 
-<footer>
-    <div class="container footer-grid">
-        <div>
-            <h4>SpidPay</h4>
-            <p class="footer-text">AI-powered financial infrastructure for modern payments.</p>
-        </div>
-        <div>
-            <h4>Product</h4>
-            <a href="#">Features</a>
-            <a href="#">Pricing</a>
-            <a href="#">Security</a>
-        </div>
-        <div>
-            <h4>Developers</h4>
-            <a href="#">API Docs</a>
-            <a href="#">SDKs</a>
-            <a href="#">Status</a>
-        </div>
-        <div>
-            <h4>Company</h4>
-            <a href="#">About</a>
-            <a href="#">Contact</a>
-            <a href="#">Legal</a>
-        </div>
-    </div>
-    <div class="container copyright">
-        © 2025 SpidPay. All rights reserved.
-    </div>
-</footer>
+
 
 {% block extra_js %}{% endblock %}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+
+<!-- Assistant Chat Components -->
+<style>
+    .assistant-bubble {
+        position: fixed;
+        bottom: 80px;
+        right: 20px;
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #28a745, #20c997);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(40, 167, 69, 0.3);
+        z-index: 1000;
+        transition: all 0.3s ease;
+    }
+    .assistant-bubble:hover{transform:scale(1.05)}
+    .assistant-bubble i{color:#fff;font-size:22px}
+
+    .assistant-modal{position:fixed;bottom:150px;right:20px;width:360px;background:#0f1113;border:1px solid #222;border-radius:12px;padding:12px;box-shadow:0 12px 36px rgba(0,0,0,0.6);z-index:1001;display:none}
+    .assistant-modal.show{display:block}
+    .assistant-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .assistant-messages{height:260px;overflow:auto;padding:8px;border-radius:8px;background:linear-gradient(180deg,#0b0b0b,#0f1113);border:1px solid #1a1a1a}
+    .assistant-input{display:flex;gap:8px;margin-top:10px}
+    .assistant-input input{flex:1;padding:8px;border-radius:8px;border:1px solid #222;background:#0b0b0b;color:#eee}
+    .assistant-msg.user{text-align:right;color:#cfe9d6;margin:6px 0}
+    .assistant-msg.bot{text-align:left;color:#ddd;margin:6px 0}
+    .assistant-suggestions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    .suggestion-btn{flex:1;min-width:80px;padding:6px 10px;background:#1a1a1a;border:1px solid #333;border-radius:6px;color:#ccc;font-size:0.75rem;cursor:pointer;transition:all 0.2s}
+    .suggestion-btn:hover{background:#28a745;color:#fff;border-color:#28a745}
+</style>
+
+<div class="assistant-bubble" id="assistantBubble" title="Ask SpidPay AI">
+    <i class="bi bi-robot"></i>
+</div>
+
+<div class="assistant-modal" id="assistantModal" aria-hidden="true">
+    <div class="assistant-header">
+        <div style="display:flex;gap:8px;align-items:center">
+            <i class="bi bi-robot" style="color:#28a745;font-size:18px"></i>
+            <strong>SpidPay AI</strong>
+        </div>
+        <button id="assistantClose" class="btn btn-sm btn-outline-secondary">Close</button>
+    </div>
+    <div class="assistant-messages" id="assistantMessages">
+        <div class="assistant-msg bot">Hi, I'm SpidPay's assistant. Ask me about your balance, transfers, or the project.</div>
+    </div>
+    <div class="assistant-suggestions" id="assistantSuggestions">
+        <button class="suggestion-btn" data-question="What is SpidPay?">What is SpidPay?</button>
+        <button class="suggestion-btn" data-question="How do I transfer?">How do I transfer?</button>
+        <button class="suggestion-btn" data-question="How do I buy crypto?">Buy crypto</button>
+        <button class="suggestion-btn" data-question="What is my balance?">My balance</button>
+        <button class="suggestion-btn" data-question="Features">Features</button>
+        <button class="suggestion-btn" data-question="Help">Help</button>
+    </div>
+    <div class="assistant-input">
+        <input id="assistantInput" placeholder="Ask something like: 'How do I transfer?'" />
+        <button id="assistantSend" class="btn btn-primary">Send</button>
+    </div>
+</div>
+
+<script>
+function getCookie(name){
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== ''){
+        const cookies = document.cookie.split(';');
+        for (let i=0;i<cookies.length;i++){
+            const c = cookies[i].trim();
+            if (c.substring(0, name.length+1) === (name + '=')){
+                cookieValue = decodeURIComponent(c.substring(name.length+1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+class AssistantChat {
+    constructor(){
+        this.bubble = document.getElementById('assistantBubble');
+        this.modal = document.getElementById('assistantModal');
+        this.closeBtn = document.getElementById('assistantClose');
+        this.sendBtn = document.getElementById('assistantSend');
+        this.input = document.getElementById('assistantInput');
+        this.messages = document.getElementById('assistantMessages');
+        this.csrf = getCookie('csrftoken');
+        this.bind();
+    }
+
+    bind(){
+        this.bubble.addEventListener('click', ()=> this.toggle());
+        this.closeBtn.addEventListener('click', ()=> this.hide());
+        this.sendBtn.addEventListener('click', ()=> this.send());
+        this.input.addEventListener('keypress', (e)=> { if(e.key==='Enter') this.send(); });
+        // Add suggestion button handlers
+        document.querySelectorAll('.suggestion-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                this.input.value = e.target.getAttribute('data-question');
+                this.send();
+            });
+        });
+    }
+
+    toggle(){
+        if (this.modal.classList.contains('show')) this.hide(); else this.show();
+    }
+    show(){ this.modal.classList.add('show'); this.input.focus(); }
+    hide(){ this.modal.classList.remove('show'); }
+
+    appendMessage(text, who='bot'){
+        const d = document.createElement('div');
+        d.className = 'assistant-msg ' + (who==='user' ? 'user' : 'bot');
+        d.innerText = text;
+        this.messages.appendChild(d);
+        this.messages.scrollTop = this.messages.scrollHeight;
+    }
+
+    async send(){
+        const q = this.input.value.trim();
+        if (!q) return;
+        this.appendMessage(q, 'user');
+        this.input.value = '';
+        this.appendMessage('Thinking...', 'bot');
+
+        try {
+            const resp = await fetch('{% url "assistant_api" %}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': this.csrf },
+                body: new URLSearchParams({'q': q})
+            });
+            const data = await resp.json();
+            // remove last 'Thinking...' bot message
+            const last = this.messages.querySelector('.assistant-msg.bot:last-child');
+            if (last && last.textContent === 'Thinking...') last.remove();
+            // strip any HTML tags from response for plain text display
+            const plainText = (data.answer || 'Sorry, no answer found.').replace(/<[^>]*>/g, '');
+            this.appendMessage(plainText, 'bot');
+        } catch (e) {
+            const last = this.messages.querySelector('.assistant-msg.bot:last-child');
+            if (last && last.textContent === 'Thinking...') last.remove();
+            this.appendMessage('Error contacting assistant.', 'bot');
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', ()=> new AssistantChat());
+</script>
+</script>
+
+<!-- Footer -->
+<footer style="background: linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 100%); border-top: 1px solid #333; padding: 30px 20px; margin-top: 40px;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+        {% if not minimal_nav %}
+        <!-- Footer Content -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; margin-bottom: 30px;">
+            <!-- SpidPay Info -->
+            <div>
+                <h3 style="margin: 0 0 16px 0; font-size: 1rem; font-weight: 700; color: #fff;"><i class="bi bi-lightning-fill" style="color: #28a745;"></i> SpidPay</h3>
+                <p style="margin: 0; color: #666; font-size: 0.85rem; line-height: 1.6;">Advanced fintech platform for secure banking and crypto trading. Your financial future, simplified.</p>
+            </div>
+            
+            <!-- Quick Links -->
+            <div>
+                <h4 style="margin: 0 0 12px 0; font-size: 0.9rem; font-weight: 700; color: #fff;">Quick Links</h4>
+                <ul style="margin: 0; padding: 0; list-style: none;">
+                    <li style="margin-bottom: 8px;"><a href="{% url 'home' %}" style="color: #666; text-decoration: none; font-size: 0.85rem; transition: all 0.3s;">Dashboard</a></li>
+                    <li style="margin-bottom: 8px;"><a href="{% url 'crypto_market' %}" style="color: #666; text-decoration: none; font-size: 0.85rem; transition: all 0.3s;">Market</a></li>
+                    <li style="margin-bottom: 8px;"><a href="{% url 'crypto_portfolio' %}" style="color: #666; text-decoration: none; font-size: 0.85rem; transition: all 0.3s;">Portfolio</a></li>
+                    <li><a href="{% url 'about' %}" style="color: #666; text-decoration: none; font-size: 0.85rem; transition: all 0.3s;">About</a></li>
+                </ul>
+            </div>
+            
+            <!-- Support -->
+            <div>
+                <h4 style="margin: 0 0 12px 0; font-size: 0.9rem; font-weight: 700; color: #fff;">Support</h4>
+                <ul style="margin: 0; padding: 0; list-style: none;">
+                    <li style="margin-bottom: 8px;"><a href="#" style="color: #666; text-decoration: none; font-size: 0.85rem; transition: all 0.3s;">Help Center</a></li>
+                    <li style="margin-bottom: 8px;"><a href="#" style="color: #666; text-decoration: none; font-size: 0.85rem; transition: all 0.3s;">Contact Us</a></li>
+                    <li style="margin-bottom: 8px;"><a href="#" style="color: #666; text-decoration: none; font-size: 0.85rem; transition: all 0.3s;">Terms of Service</a></li>
+                    <li><a href="#" style="color: #666; text-decoration: none; font-size: 0.85rem; transition: all 0.3s;">Privacy Policy</a></li>
+                </ul>
+            </div>
+            
+            <!-- Connect -->
+            <div>
+                <h4 style="margin: 0 0 12px 0; font-size: 0.9rem; font-weight: 700; color: #fff;">Follow Us</h4>
+                <div style="display: flex; gap: 12px;">
+                    <a href="#" style="width: 36px; height: 36px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #666; text-decoration: none; transition: all 0.3s;"><i class="bi bi-twitter" style="font-size: 0.9rem;"></i></a>
+                    <a href="#" style="width: 36px; height: 36px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #666; text-decoration: none; transition: all 0.3s;"><i class="bi bi-facebook" style="font-size: 0.9rem;"></i></a>
+                    <a href="#" style="width: 36px; height: 36px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #666; text-decoration: none; transition: all 0.3s;"><i class="bi bi-linkedin" style="font-size: 0.9rem;"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Divider -->
+        <div style="border-top: 1px solid #222; margin: 30px 0;"></div>
+        
+        <!-- Footer Bottom -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+            <p style="margin: 0; color: #666; font-size: 0.8rem;">© 2026 SpidPay. All rights reserved. | Secure • Fast • Simple</p>
+            <div style="display: flex; gap: 16px; font-size: 0.8rem;">
+                <a href="#" style="color: #666; text-decoration: none;">Terms</a>
+                <span style="color: #333;">•</span>
+                <a href="#" style="color: #666; text-decoration: none;">Privacy</a>
+                <span style="color: #333;">•</span>
+                <a href="#" style="color: #666; text-decoration: none;">Cookies</a>
+            </div>
+        </div>
+        {% else %}
+        <!-- Compact footer for dashboard users: show tagline + small live stats -->
+        <div style="display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;">
+            <div style="text-align:center;">
+                <h3 style="margin:0;color:#fff;font-size:1.05rem;"><i class="bi bi-lightning-fill" style="color:#28a745;margin-right:8px;"></i>SpidPay</h3>
+                <p style="margin:6px 0 0 0;color:#888;">Advanced fintech platform for secure banking and crypto trading. Your financial future, simplified.</p>
+            </div>
+            <div style="display:flex;gap:18px;align-items:center;">
+                <div class="card" style="padding:12px 16px;text-align:center;min-width:120px;">
+                    <div class="muted-small">Total Balance</div>
+                    <div class="count-up" data-value="{{ total_balance|floatformat:2 }}">₦0</div>
+                </div>
+                <div class="card" style="padding:12px 16px;text-align:center;min-width:120px;">
+                    <div class="muted-small">Crypto Value</div>
+                    <div class="count-up" data-value="{{ portfolio_value|floatformat:2 }}">₦0</div>
+                </div>
+                <div class="card" style="padding:12px 16px;text-align:center;min-width:120px;">
+                    <div class="muted-small">Recent Activity</div>
+                    <div>{{ recent_transactions|length }}</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</footer>
+
+<!-- Bottom Navigation Panel for Authenticated Users -->
+{% if user.is_authenticated %}
+<nav class="bottom-nav" style="position: fixed; bottom: 0; left: 0; right: 0; background: #1a1a1a; border-top: 1px solid #333; padding: 12px 0; z-index: 999; display: flex; justify-content: space-around; align-items: center;">
+    <!-- Home -->
+    <a href="{% url 'home' %}" class="nav-item" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 16px; text-decoration: none; color: #888; flex: 1; transition: all 0.3s ease;">
+        <i class="bi bi-house-fill" style="font-size: 1.5rem;"></i>
+        <span style="font-size: 0.75rem; text-align: center;">Home</span>
+    </a>
+    
+    <!-- Transfer -->
+    <a href="{% url 'transfer' %}" class="nav-item" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 16px; text-decoration: none; color: #888; flex: 1; transition: all 0.3s ease;">
+        <i class="bi bi-arrow-left-right" style="font-size: 1.5rem;"></i>
+        <span style="font-size: 0.75rem; text-align: center;">Transfer</span>
+    </a>
+    
+    <!-- Buy Crypto -->
+    <a href="{% url 'buy_crypto' %}" class="nav-item" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 16px; text-decoration: none; color: #888; flex: 1; transition: all 0.3s ease;">
+        <i class="bi bi-plus-circle-fill" style="font-size: 1.5rem;"></i>
+        <span style="font-size: 0.75rem; text-align: center;">Buy</span>
+    </a>
+    
+    <!-- Portfolio -->
+    <a href="{% url 'crypto_portfolio' %}" class="nav-item" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 16px; text-decoration: none; color: #888; flex: 1; transition: all 0.3s ease;">
+        <i class="bi bi-pie-chart-fill" style="font-size: 1.5rem;"></i>
+        <span style="font-size: 0.75rem; text-align: center;">Portfolio</span>
+    </a>
+    
+    <!-- Account -->
+    <a href="{% url 'logout' %}" class="nav-item" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 16px; text-decoration: none; color: #888; flex: 1; transition: all 0.3s ease;">
+        <i class="bi bi-box-arrow-right" style="font-size: 1.5rem;"></i>
+        <span style="font-size: 0.75rem; text-align: center;">Logout</span>
+    </a>
+</nav>
+
+<style>
+    .nav-item {
+        transition: all 0.3s ease !important;
+    }
+    
+    .nav-item:hover {
+        color: #28a745 !important;
+        text-decoration: none !important;
+        transform: scale(1.1);
+    }
+    
+    .nav-item i {
+        transition: all 0.3s ease;
+    }
+    
+    .nav-item:hover i {
+        color: #28a745;
+        transform: scale(1.2);
+    }
+    
+    body {
+        padding-bottom: 80px;
+    }
+    
+    @media (max-width: 768px) {
+        .bottom-nav {
+            padding: 10px 0;
+        }
+        
+        .nav-item {
+            padding: 6px 12px !important;
+        }
+        
+        .nav-item span {
+            font-size: 0.7rem !important;
+        }
+    }
+</style>
+{% endif %}
+
 </body>
 </html>

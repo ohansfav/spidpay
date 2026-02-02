@@ -1,0 +1,237 @@
+{% extends "pages/base.html" %}
+
+{% block title %}Create Account — SpidPay{% endblock %}
+
+{% block content %}
+<style>
+    .signup-container {
+        max-width: 500px;
+        margin: 4rem auto 2rem;
+        padding: 0 1rem;
+    }
+
+    .signup-card {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(40, 167, 69, 0.03) 100%);
+        border: 1px solid rgba(40, 167, 69, 0.3);
+        border-radius: 20px;
+        padding: 3rem 2rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .signup-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .signup-header h1 {
+        font-size: 2rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #28a745, #00d4aa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .signup-header p {
+        color: #a8a8a8;
+        font-size: 0.95rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        color: #e0e0e0;
+        font-weight: 600;
+        margin-bottom: 0.7rem;
+        font-size: 0.95rem;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 0.9rem 1.2rem;
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(40, 167, 69, 0.3);
+        border-radius: 10px;
+        color: #e0e0e0;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: #28a745;
+        background: rgba(40, 167, 69, 0.1);
+        box-shadow: 0 0 10px rgba(40, 167, 69, 0.2);
+    }
+
+    .form-group input::placeholder {
+        color: #707070;
+    }
+
+    .btn-signup {
+        width: 100%;
+        padding: 1.1rem;
+        background: linear-gradient(135deg, #28a745, #00d4aa);
+        border: none;
+        border-radius: 10px;
+        color: #000;
+        font-weight: 800;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+        box-shadow: 0 10px 30px rgba(40, 167, 69, 0.3);
+        margin-top: 1rem;
+    }
+
+    .btn-signup:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(40, 167, 69, 0.4);
+    }
+
+    .signup-footer {
+        text-align: center;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid rgba(40, 167, 69, 0.2);
+    }
+
+    .signup-footer p {
+        color: #a8a8a8;
+        font-size: 0.95rem;
+    }
+
+    .signup-footer a {
+        color: #28a745;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+
+    .signup-footer a:hover {
+        color: #00d4aa;
+    }
+
+    .alert {
+        padding: 1rem 1.2rem;
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+        border-left: 4px solid;
+    }
+
+    .alert-success {
+        background: rgba(40, 167, 69, 0.1);
+        border-left-color: #28a745;
+        color: #28a745;
+    }
+
+    .alert-danger {
+        background: rgba(255, 68, 68, 0.1);
+        border-left-color: #ff4444;
+        color: #ff6b6b;
+    }
+
+    .password-hint {
+        font-size: 0.85rem;
+        color: #707070;
+        margin-top: 0.4rem;
+    }
+</style>
+
+<div class="signup-container">
+    <div class="signup-card">
+        <div class="signup-header">
+            <h1>Create Account</h1>
+            <p>Join SpidPay and start trading today</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" class="signup-form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input 
+                    type="text" 
+                    id="username" 
+                    name="username" 
+                    placeholder="Choose a username" 
+                    required
+                    minlength="3"
+                    maxlength="30"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    placeholder="your@email.com" 
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    placeholder="Create a strong password" 
+                    required
+                    minlength="6"
+                >
+                <div class="password-hint">At least 6 characters</div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input 
+                    type="password" 
+                    id="confirm_password" 
+                    name="confirm_password" 
+                    placeholder="Confirm your password" 
+                    required
+                    minlength="6"
+                >
+            </div>
+
+            <button type="submit" class="btn-signup">
+                <i class="bi bi-lightning-fill"></i> Create Account
+            </button>
+        </form>
+
+        <div class="signup-footer">
+            <p>Already have an account? <a href="{% url 'login' %}">Sign In Here</a></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Password match validation
+    document.getElementById('confirm_password').addEventListener('change', function() {
+        const password = document.getElementById('password').value;
+        const confirm = this.value;
+        
+        if (password && confirm && password !== confirm) {
+            this.style.borderColor = '#ff4444';
+        } else {
+            this.style.borderColor = '';
+        }
+    });
+</script>
+{% endblock %}

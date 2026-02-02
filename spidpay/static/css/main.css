@@ -1,0 +1,52 @@
+/* Basic global styles to restore app look */
+:root{
+  --bg:#0a0a0a;
+  --panel:#111217;
+  --muted:#888;
+  --accent:#28a745;
+}
+html,body{height:100%;}
+body{
+  background:var(--bg);
+  color:#eee;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+.container{max-width:1140px}
+
+.card{background:linear-gradient(180deg,var(--panel),#0f1113);border:1px solid #222;border-radius:10px;padding:16px}
+
+.btn-primary-custom{background:linear-gradient(135deg,var(--accent),#20c997);border:none;color:#fff}
+
+a{color:var(--accent)}
+
+.nav-link{color:var(--muted) !important}
+.nav-link:hover{color:#fff !important}
+
+/* Improve forms */
+input.form-control, textarea.form-control{background:#0f1113;border:1px solid #222;color:#ddd}
+
+/* small utilities */
+.text-muted{color:var(--muted) !important}
+
+/* responsive hero tweaks */
+.hero h1{font-family: 'Inter', sans-serif}
+
+/* subtle focus states */
+button:focus, a:focus, input:focus{outline:2px solid rgba(40,167,69,0.12);outline-offset:2px}
+
+/* small card hover */
+.feature-card{transition:transform .25s ease, box-shadow .25s ease}
+.feature-card:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(0,0,0,0.6)}
+
+/* helper to keep content readable */
+.muted-small{color:var(--muted);font-size:.9rem}
+
+/* Quick action buttons on dashboard */
+.quick-action{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;border-radius:14px;text-decoration:none;color:#fff;transition:transform .18s ease, box-shadow .18s ease;background:linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02);}
+.quick-action .icon{font-size:1.8rem}
+.quick-action:hover{transform:translateY(-6px);box-shadow:0 14px 30px rgba(0,0,0,0.6)}
+.quick-action:active{transform:translateY(-2px) scale(.99)}
+.quick-action[aria-pressed="true"]{box-shadow:0 20px 40px rgba(0,0,0,0.6);}

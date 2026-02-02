@@ -1,0 +1,101 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Sell Cryptocurrency - SpidPay{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 30px 20px; background-color: #0a0a0a; min-height: 100vh; color: #fff; max-width: 600px;">
+    <h1 style="margin-bottom: 30px; font-size: 2rem; font-weight: 700;">Sell Cryptocurrency</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" style="background: #1a1a1a; border: 1px solid #333; color: #fff; margin-bottom: 20px;">
+                {{ message }}
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div style="background: #1a1a1a; border: 1px solid #333; border-radius: 12px; padding: 30px; margin-bottom: 20px;">
+        {% if holdings %}
+            <form method="POST" action="{% url 'sell_crypto' %}">
+                {% csrf_token %}
+                
+                <div style="margin-bottom: 20px;">
+                    <label for="holding" style="display: block; margin-bottom: 8px; font-weight: 600;">Select Cryptocurrency to Sell</label>
+                    <select name="holding" id="holding" required style="width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #333; border-radius: 8px; color: #fff; font-size: 1rem;">
+                        <option value="">-- Choose a holding --</option>
+                        {% for holding in holdings %}
+                            <option value="{{ holding.id }}">
+                                {{ holding.cryptocurrency.symbol }} - {{ holding.quantity|floatformat:8 }} (Value: ₦{{ holding.get_current_value|floatformat:2 }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label for="quantity" style="display: block; margin-bottom: 8px; font-weight: 600;">Quantity to Sell</label>
+                    <input type="number" name="quantity" id="quantity" step="0.00000001" required placeholder="0.00000000" style="width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #333; border-radius: 8px; color: #fff; font-size: 1rem; box-sizing: border-box;">
+                    <small id="max-quantity" style="color: #888; display: block; margin-top: 8px;">Available: 0</small>
+                </div>
+
+                <div style="background: #0a0a0a; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #333;">
+                        <span style="color: #888;">Proceeds</span>
+                        <span id="proceeds" style="color: #28a745; font-weight: 600;">₦0.00</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #888;">Current Price</span>
+                        <span id="current-price" style="color: #4a9eff; font-weight: 600;">₦0.00</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-warning" style="width: 100%; padding: 12px; font-weight: 600; background: #ffc107; color: #000; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem;">
+                    <i class="bi bi-dash-circle"></i> Sell Now
+                </button>
+            </form>
+        {% else %}
+            <div style="text-align: center; padding: 40px 20px;">
+                <i class="bi bi-inbox" style="font-size: 3rem; color: #666; margin-bottom: 20px;"></i>
+                <h3>No Holdings</h3>
+                <p style="color: #888; margin-bottom: 20px;">You don't have any cryptocurrency to sell yet</p>
+                <a href="{% url 'buy_crypto' %}" class="btn btn-success" style="padding: 12px 30px; background: #28a745; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600;">
+                    <i class="bi bi-plus-circle"></i> Buy Cryptocurrency
+                </a>
+            </div>
+        {% endif %}
+
+        <a href="{% url 'crypto_portfolio' %}" style="display: block; text-align: center; margin-top: 15px; color: #4a9eff; text-decoration: none; font-weight: 600;">
+            ← Back to Portfolio
+        </a>
+    </div>
+</div>
+
+<script>
+    document.getElementById('holding').addEventListener('change', function() {
+        // Update available quantity and price
+        const option = this.options[this.selectedIndex];
+        if (option.value) {
+            document.getElementById('max-quantity').textContent = 'Select a holding to see available quantity';
+        }
+    });
+</script>
+
+<style>
+    input, select {
+        background: #0a0a0a !important;
+        border: 1px solid #333 !important;
+        color: #fff !important;
+    }
+    input::placeholder {
+        color: #666;
+    }
+    input:focus, select:focus {
+        outline: none;
+        border-color: #ffc107 !important;
+        box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.1);
+    }
+    .btn-warning:hover {
+        background: #e0a800 !important;
+    }
+</style>
+{% endblock %}

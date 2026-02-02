@@ -1,0 +1,134 @@
+{% extends 'pages/base.html' %}
+
+{% block title %}Crypto Portfolio - SpidPay{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 30px 20px; background-color: #0a0a0a; min-height: 100vh; color: #fff;">
+    <div class="container-xl">
+        <h1 style="margin-bottom: 30px; font-size: 2rem; font-weight: 700;">My Crypto Portfolio</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" style="background: #1a1a1a; border: 1px solid #333; color: #fff; margin-bottom: 20px;">
+                    {{ message }}
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Holdings Section -->
+        {% if holdings %}
+            <div style="background: #1a1a1a; border: 1px solid #333; border-radius: 12px; padding: 24px; margin-bottom: 30px;">
+                <h3 style="margin: 0 0 20px 0; font-size: 1.3rem;">Your Holdings</h3>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; font-size: 0.95rem;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #333;">
+                                <th style="text-align: left; padding: 12px; color: #888;">Cryptocurrency</th>
+                                <th style="text-align: right; padding: 12px; color: #888;">Quantity</th>
+                                <th style="text-align: right; padding: 12px; color: #888;">Price</th>
+                                <th style="text-align: right; padding: 12px; color: #888;">Value</th>
+                                <th style="text-align: right; padding: 12px; color: #888;">Change (24h)</th>
+                                <th style="text-align: center; padding: 12px; color: #888;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for holding in holdings %}
+                                <tr style="border-bottom: 1px solid #222;">
+                                    <td style="padding: 12px;"><strong>{{ holding.cryptocurrency.symbol }}</strong></td>
+                                    <td style="text-align: right; padding: 12px;">{{ holding.quantity|floatformat:8 }}</td>
+                                    <td style="text-align: right; padding: 12px;">₦{{ holding.cryptocurrency.current_price|floatformat:2 }}</td>
+                                    <td style="text-align: right; padding: 12px; color: #28a745; font-weight: 600;">₦{{ holding.get_current_value|floatformat:2 }}</td>
+                                    <td style="text-align: right; padding: 12px; color: {% if holding.cryptocurrency.price_change_24h >= 0 %}#28a745{% else %}#ff6b6b{% endif %};">
+                                        {% if holding.cryptocurrency.price_change_24h >= 0 %}↑{% else %}↓{% endif %} {{ holding.cryptocurrency.price_change_24h }}%
+                                    </td>
+                                    <td style="text-align: center; padding: 12px;">
+                                        <a href="{% url 'sell_crypto' %}" class="btn btn-sm btn-warning" style="padding: 6px 12px; font-size: 0.85rem;">Sell</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div style="background: #1a1a1a; border: 1px solid #333; border-radius: 12px; padding: 40px; text-align: center; margin-bottom: 30px;">
+                <i class="bi bi-coin" style="font-size: 3rem; color: #666; margin-bottom: 20px;"></i>
+                <h3>No Holdings Yet</h3>
+                <p style="color: #888; margin-bottom: 20px;">Start investing in cryptocurrency to build your portfolio</p>
+                <a href="{% url 'buy_crypto' %}" class="btn btn-success" style="padding: 12px 30px;">
+                    <i class="bi bi-plus-circle"></i> Buy Your First Crypto
+                </a>
+            </div>
+        {% endif %}
+
+        <!-- Recent Transactions -->
+        {% if transactions %}
+            <div style="background: #1a1a1a; border: 1px solid #333; border-radius: 12px; padding: 24px; margin-bottom: 30px;">
+                <h3 style="margin: 0 0 20px 0; font-size: 1.3rem;">Recent Transactions</h3>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; font-size: 0.95rem;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #333;">
+                                <th style="text-align: left; padding: 12px; color: #888;">Type</th>
+                                <th style="text-align: left; padding: 12px; color: #888;">Crypto</th>
+                                <th style="text-align: right; padding: 12px; color: #888;">Quantity</th>
+                                <th style="text-align: right; padding: 12px; color: #888;">Amount</th>
+                                <th style="text-align: right; padding: 12px; color: #888;">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in transactions %}
+                                <tr style="border-bottom: 1px solid #222;">
+                                    <td style="padding: 12px;">
+                                        <span style="background: {% if transaction.transaction_type == 'buy' %}#28a745{% elif transaction.transaction_type == 'sell' %}#ff6b6b{% else %}#4a9eff{% endif %}; color: #fff; padding: 4px 12px; border-radius: 4px; text-transform: capitalize; font-size: 0.85rem;">
+                                            {{ transaction.get_transaction_type_display }}
+                                        </span>
+                                    </td>
+                                    <td style="padding: 12px;">{{ transaction.cryptocurrency.symbol }}</td>
+                                    <td style="text-align: right; padding: 12px;">{{ transaction.quantity|floatformat:8 }}</td>
+                                    <td style="text-align: right; padding: 12px; color: {% if transaction.transaction_type == 'buy' %}#ff6b6b{% else %}#28a745{% endif %};">
+                                        {% if transaction.transaction_type == 'buy' %}-{% else %}+{% endif %}₦{{ transaction.total_amount|floatformat:2 }}
+                                    </td>
+                                    <td style="text-align: right; padding: 12px; color: #888;">{{ transaction.timestamp|date:"M d, H:i" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Quick Actions -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <a href="{% url 'buy_crypto' %}" class="btn btn-primary" style="padding: 15px; text-align: center; width: 100%; border-radius: 8px; background: #4a9eff; color: #fff; text-decoration: none; font-weight: 600;">
+                <i class="bi bi-plus-circle"></i><br>Buy More Crypto
+            </a>
+            <a href="{% url 'sell_crypto' %}" class="btn btn-warning" style="padding: 15px; text-align: center; width: 100%; border-radius: 8px; background: #ffc107; color: #000; text-decoration: none; font-weight: 600;">
+                <i class="bi bi-dash-circle"></i><br>Sell Crypto
+            </a>
+            <a href="{% url 'crypto_market' %}" class="btn btn-info" style="padding: 15px; text-align: center; width: 100%; border-radius: 8px; background: #17a2b8; color: #fff; text-decoration: none; font-weight: 600;">
+                <i class="bi bi-graph-up"></i><br>Market Overview
+            </a>
+            <a href="{% url 'home' %}" class="btn btn-secondary" style="padding: 15px; text-align: center; width: 100%; border-radius: 8px; background: #666; color: #fff; text-decoration: none; font-weight: 600;">
+                <i class="bi bi-house"></i><br>Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn {
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    .alert {
+        background-color: #1a1a1a !important;
+        border: 1px solid #333 !important;
+        color: #fff !important;
+    }
+</style>
+{% endblock %}
