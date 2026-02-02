@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spidpay App Demo</title>
+    <style>
+        /* --- 1. THE "DESKTOP" BACKGROUND --- */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, sans-serif;
+            background-color: #e0e5ec; /* Light gray background for desktop */
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .site-name{
+            color:#00C6FF;
+            font-weight:bold;
+            margin:15px 0 0 12px;
+            font-size:18px;
+        }
+
+        /* --- 2. THE PHONE FRAME (The App Container) --- */
+        .phone-frame {
+            width: 375px;          /* iPhone width */
+            height: 812px;         /* iPhone height */
+            background-color: #101014; /* Deep Black/Blue App Background */
+            border-radius: 40px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4); /* Big shadow to make it pop */
+            border: 10px solid #222; /* The Physical Phone Bezel */
+            position: relative;    /* Crucial for absolute positioning inside */
+            overflow: hidden;      /* Hides scrollbars outside the phone */
+            display: flex;
+            flex-direction: column;
+            color: white;
+        }
+
+        /* --- 3. SCROLLABLE CONTENT AREA --- */
+        .content-scroll {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-bottom: 90px; /* Space for bottom nav */
+            /* Hide Scrollbar */
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .content-scroll::-webkit-scrollbar { display: none; }
+
+        /* --- 4. APP STYLING (Dark Theme) --- */
+        :root {
+            --bg-dark: #101014;
+            --card-dark: #1c1c24;
+            --primary-orange: #FF6B35;
+            --text-grey: #8a8a9e;
+        }
+
+        /* Header */
+        .header { padding: 25px 20px 10px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .user-profile { display: flex; align-items: center; gap: 10px; }
+        .avatar { width: 40px; height: 40px; background: #2c2c35; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--text-grey); font-size: 1.2rem;}
+        .greeting { font-size: 1.1rem; font-weight: 600; }
+
+        /* Balance */
+        .balance-section { padding: 0 20px; margin-bottom: 25px; margin-top: 10px;}
+        .savings-tag { background: #2c2c35; display: inline-block; padding: 5px 12px; border-radius: 8px; font-size: 0.85rem; color: var(--text-grey); margin-bottom: 10px; }
+        .hidden-balance { font-size: 2.2rem; letter-spacing: 5px; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+        .eye-icon { font-size: 1.1rem; opacity: 0.5; }
+
+        /* Actions */
+        .action-grid { display: flex; gap: 12px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; margin-bottom: 25px; }
+        .action-grid::-webkit-scrollbar { display: none; }
+        .action-btn { background: transparent; border: 1px solid var(--primary-orange); color: var(--primary-orange); padding: 12px 22px; border-radius: 25px; font-weight: 600; white-space: nowrap; font-size: 0.9rem; cursor: pointer; }
+
+        /* Banner */
+        .promo-banner { margin: 0 20px 25px 20px; background: var(--card-dark); padding: 15px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; position: relative; }
+        .promo-text h4 { margin: 0 0 5px 0; font-size: 0.95rem; }
+        .promo-text p { margin: 0; font-size: 0.8rem; color: var(--text-grey); }
+        .promo-btn { background: #3c2a2a; color: var(--primary-orange); border: none; padding: 8px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; margin-top: 10px; cursor: pointer;}
+        .close-promo { position: absolute; top: 10px; right: 10px; color: var(--text-grey); font-size: 1.2rem; cursor: pointer;}
+
+        /* Shortcuts */
+        .shortcuts-title { padding: 0 20px; font-weight: bold; margin-bottom: 15px; font-size: 1rem;}
+        .shortcuts-grid { display: flex; justify-content: space-between; padding: 0 20px; margin-bottom: 30px; }
+        .shortcut-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+        .icon-circle { width: 55px; height: 55px; border-radius: 50%; background: #24253e; display: flex; justify-content: center; align-items: center; font-size: 1.3rem; transition: transform 0.1s; }
+        .shortcut-item:active .icon-circle { transform: scale(0.95); }
+        .icon-orange { color: var(--primary-orange); border: 1px solid #3d2929; }
+        .icon-blue { color: #5d5cde; background: #1e1e2d; }
+        .sc-label { font-size: 0.75rem; color: var(--text-grey); }
+
+        /* History */
+        .history-section { background: var(--card-dark); border-radius: 25px 25px 0 0; padding: 25px 20px 80px 20px; min-height: 200px; }
+        .hist-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .hist-header h3 { margin: 0; font-size: 1.1rem; }
+        .hist-header a { color: var(--text-grey); text-decoration: none; font-size: 0.9rem; }
+        
+        .tx-date { font-size: 0.85rem; color: var(--text-grey); margin-bottom: 12px; margin-top: 15px; }
+        .tx-row { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; border-bottom: 1px solid #2c2c35; padding-bottom: 15px; }
+        .tx-row:last-child { border-bottom: none; }
+        .tx-icon { width: 45px; height: 45px; border-radius: 50%; background: #2c2c35; display: flex; justify-content: center; align-items: center; color: var(--primary-orange); font-size: 1.2rem; }
+        .tx-details { flex-grow: 1; }
+        .tx-desc { font-weight: 500; font-size: 0.95rem; display: block; margin-bottom: 3px; }
+        .tx-sub { font-size: 0.8rem; color: var(--text-grey); }
+        .tx-amt { font-weight: bold; font-size: 1rem; }
+
+        /* --- 5. BOTTOM NAVIGATION --- */
+        .bottom-nav { 
+            position: absolute; /* Pinned to bottom of Phone Frame */
+            bottom: 0; 
+            left: 0;
+            width: 100%; 
+            background: #15161c; 
+            border-top: 1px solid #2c2c35; 
+            display: flex; 
+            justify-content: space-around; 
+            padding: 15px 0 25px 0; /* Extra padding for iPhone home indicator */
+            z-index: 90; 
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-grey); font-size: 0.7rem; text-decoration: none; }
+        .nav-item.active { color: var(--primary-orange); }
+        .nav-icon { font-size: 1.4rem; }
+
+        /* --- 6. THE FLOATING BOT (Inside the App) --- */
+        .bot-fab {
+            position: absolute; /* Absolute relative to Phone Frame */
+            bottom: 90px;       /* Above the nav bar */
+            right: 20px;        /* Right side */
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(135deg, #00C6FF, #0072FF);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0, 114, 255, 0.5);
+            border: 3px solid #fff;
+            z-index: 100;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .bot-fab:active { transform: scale(0.9); }
+        .bot-icon { font-size: 32px; }
+
+        /* --- 7. AI SHEET (Inside the App) --- */
+        .ai-sheet {
+            position: absolute; /* Absolute relative to Phone Frame */
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0;
+            background: white;
+            border-radius: 30px 30px 0 0;
+            z-index: 200;
+            transition: height 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+        }
+        .ai-sheet.open { height: 85%; } /* Covers 85% of screen */
+
+        .ai-header { padding: 20px; background: #f0f2f5; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; }
+        .ai-title { color: #333; font-weight: 700; font-size: 1.1rem; }
+        .close-ai { font-size: 2rem; color: #666; cursor: pointer; border: none; background: none; line-height: 1; }
+
+        .ai-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 20px; overflow-y: auto; color: #333; }
+        .ai-status { color: #555; font-size: 1.1rem; text-align: center; margin-top: 10px; font-weight: 500;}
+
+        /* Mic */
+        .mic-wrapper { width: 90px; height: 90px; background: #0072FF; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: white; font-size: 40px; cursor: pointer; box-shadow: 0 10px 25px rgba(0,114,255,0.4); margin-top: 20px;}
+        .mic-wrapper.listening { animation: pulse 1.5s infinite; background: #ff4757; }
+
+        /* Chat Input */
+        .chat-bar { width: 100%; display: flex; gap: 10px; margin-top: auto; padding-bottom: 10px; }
+        .chat-input { flex-grow: 1; padding: 15px; border-radius: 30px; border: 1px solid #ddd; background: #f9f9f9; outline: none; font-size: 1rem; }
+        .chat-send { background: #0072FF; color: white; border: none; width: 50px; height: 50px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; }
+
+        /* Result Box */
+        .confirm-box { width: 90%; background: #eef2f5; padding: 15px; border-radius: 15px; border-left: 5px solid #0072FF; display: none; margin-top: 20px; }
+        
+        /* New Group Layout */
+        .ai-btn-group { display: flex; gap: 10px; margin-top: 15px; width: 100%; }
+        
+        /* The Buttons */
+        .action-btn-ai { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; color: white; }
+        .btn-confirm { background: #28a745; } /* Green */
+        .btn-cancel { background: #ff4757; }  /* Red */
+        .detail-row { display: flex; justify-content: space-between; margin-bottom: 8px; color: #333; font-size: 0.95rem; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-val { font-weight: bold; color: #000; }
+        .confirm-btn { width: 100%; background: #28a745; color: white; border: none; padding: 15px; border-radius: 12px; margin-top: 15px; font-weight: bold; cursor: pointer; font-size: 1rem; }
+
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); } 70% { box-shadow: 0 0 0 20px rgba(255, 71, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); } }
+
+        .text-credit { color: #4cd137 !important; }
+        .text-debit { color: white !important; }
+    </style>
+</head>
+<body>
+
+<div class="phone-frame">
+    <div class = "site-name">Spidpay</div>
+    <div class="content-scroll">
+        <div class="header">
+            <div class="user-profile">
+                <div class="avatar">👤</div>
+                <div class="greeting">Hello, Francis!</div>
+            </div>
+        </div>
+
+        <div class="balance-section">
+            <div class="savings-tag">Savings</div>
+            <div class="hidden-balance">
+                <span>••••</span> <span class="eye-icon">👁</span>
+            </div>
+        </div>
+
+        <div class="action-grid">
+            <button class="action-btn">⊕ Fund account</button>
+            <button class="action-btn">≫ Transfer</button>
+            <button class="action-btn">≡ Account</button>
+        </div>
+
+        <div class="promo-banner">
+            <div class="promo-text">
+                <h4>Need higher limits?</h4>
+                <p>You can easily adjust them in your profile.</p>
+                <button class="promo-btn">Manage limits</button>
+            </div>
+            <div class="close-promo">×</div>
+        </div>
+
+        <div class="shortcuts-title">Shortcuts</div>
+        <div class="shortcuts-grid">
+            <div class="shortcut-item">
+                <div class="icon-circle icon-orange">◎</div>
+                <span class="sc-label">Near me</span>
+            </div>
+            <div class="shortcut-item">
+                <div class="icon-circle icon-blue">▲</div>
+                <span class="sc-label">Buy airtime</span>
+            </div>
+            <div class="shortcut-item">
+                <div class="icon-circle icon-blue">▼</div>
+                <span class="sc-label">Buy data</span>
+            </div>
+            <div class="shortcut-item">
+                <div class="icon-circle icon-blue">↻</div>
+                <span class="sc-label">FX Sales</span>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <div class="hist-header">
+                <h3>Transaction history</h3>
+                <a href="#">See more ></a>
+            </div>
+            
+            {% for tx in transactions %}
+            <div class="tx-date">{{ tx.date }}</div>
+            <div class="tx-row">
+                <div class="tx-icon">≫</div>
+                <div class="tx-details">
+                    <span class="tx-desc">{{ tx.desc }}</span>
+                    <span class="tx-sub">{{ tx.type }}</span>
+                </div>
+                <div class="tx-amt {% if tx.status == 'credit' %}text-credit{% else %}text-debit{% endif %}">
+                    {{ tx.amount }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div> <nav class="bottom-nav">
+        <a href="#" class="nav-item active">
+            <span class="nav-icon">🏠</span> Home
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">📦</span> Products
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">📷</span> Payments
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">≫</span> Transfers
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">📊</span> Finances
+        </a>
+    </nav>
+
+    <div class="bot-fab" onclick="toggleAI()">
+        <span class="bot-icon">🤖</span>
+    </div>
+
+    <div id="ai-sheet" class="ai-sheet">
+        <div class="ai-header">
+            <div class="ai-title">Spidpay Assistant</div>
+            <button class="close-ai" onclick="toggleAI()">×</button>
+        </div>
+        
+        <div class="ai-body">
+            <p id="ai-status" class="ai-status">How can I help you today?</p>
+            
+            <div id="mic" class="mic-wrapper">🎤</div>
+            <div style="font-size: 0.8rem; color: #888; margin-bottom: 20px;">Tap to speak</div>
+
+            <button style="border:1px solid #ddd; background:white; padding:10px 20px; border-radius:20px; display:flex; gap:10px; align-items:center; cursor: pointer; box-shadow: 0 5px 10px rgba(0,0,0,0.05);" onclick="document.getElementById('cam-input').click()">
+                📷 Scan Account Number
+            </button>
+            <input type="file" id="cam-input" accept="image/*" capture="environment" style="display:none" onchange="handleImage(this)">
+
+            <div id="result-box" class="confirm-box">
+                <div class="detail-row"><span>Bank:</span> <span id="r-bank" class="detail-val">...</span></div>
+                <div class="detail-row"><span>Acct:</span> <span id="r-acct" class="detail-val">...</span></div>
+                <div class="detail-row"><span>Name:</span> <span id="r-name" class="detail-val">...</span></div>
+                
+                <div class="ai-btn-group">
+                    <button class="action-btn-ai btn-cancel" onclick="cancelTransaction()">Cancel</button>
+                    <button class="action-btn-ai btn-confirm" onclick="finishTransaction()">Confirm</button>
+                </div>
+            </div>
+
+            <div class="chat-bar">
+                <input type="text" id="text-cmd" class="chat-input" placeholder="Type '5000 to Francis'..." onkeypress="handleEnter(event)">
+                <button class="chat-send" onclick="processText()">➤</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const aiSheet = document.getElementById('ai-sheet');
+    const micBtn = document.getElementById('mic');
+    const aiStatus = document.getElementById('ai-status');
+    const resultBox = document.getElementById('result-box');
+    const textInput = document.getElementById('text-cmd');
+    
+    const DEMO_MODE = true; 
+
+    // 1. OPEN/CLOSE AI
+    function toggleAI() {
+        if(aiSheet.classList.contains('open')) {
+            aiSheet.classList.remove('open');
+        } else {
+            aiSheet.classList.add('open');
+        }
+    }
+
+    // 2. VOICE LOGIC
+    micBtn.onclick = function() {
+        micBtn.classList.add('listening');
+        aiStatus.innerText = "Listening...";
+        
+        if (DEMO_MODE) {
+            setTimeout(() => {
+                micBtn.classList.remove('listening');
+                sendToBackend("send 5000 to Arinze");
+            }, 2000);
+        } else {
+            startRealMic();
+        }
+    }
+
+    // 3. TEXT LOGIC
+    function processText() {
+        const txt = textInput.value;
+        if(!txt) return;
+        aiStatus.innerText = "Thinking...";
+        sendToBackend(txt);
+        textInput.value = "";
+    }
+    function handleEnter(e) { if(e.key === 'Enter') processText(); }
+
+    // 4. CAMERA LOGIC
+    function handleImage(input) {
+        if (input.files && input.files[0]) {
+            aiStatus.innerText = "Scanning...";
+            setTimeout(() => {
+                populateResult({
+                    bank_name: "Access Bank", 
+                    account_number: "0095000000", 
+                    account_name: "Francis Arinze Okoye"
+                }, "Account Found");
+            }, 1500);
+        }
+    }
+
+    function cancelTransaction() {
+        // Hide the result box
+        resultBox.style.display = "none";
+        
+        // Reset the text to let the user try again
+        aiStatus.innerHTML = "<span style='color:red'>Cancelled. How else can I help?</span>";
+        
+        // Optional: Clear the chat input if they typed something
+        textInput.value = "";
+    }
+
+    // SHARED BACKEND
+    function sendToBackend(text) {
+        fetch('/process-voice/', {
+            method: 'POST',
+            body: JSON.stringify({ transcript: text })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.status === 'success') {
+                populateResult(data.data, data.message);
+            } else {
+                aiStatus.innerHTML = "<span style='color:red'>"+data.message+"</span>";
+            }
+        });
+    }
+
+    function populateResult(data, msg) {
+        aiStatus.innerHTML = "<span style='color:green'>"+msg+"</span>";
+        document.getElementById('r-bank').innerText = data.bank_name;
+        document.getElementById('r-acct').innerText = data.account_number;
+        document.getElementById('r-name').innerText = data.account_name;
+        resultBox.style.display = "block";
+    }
+
+    function finishTransaction() {
+        fetch('/execute-transaction/', { method: 'POST' })
+        .then(() => {
+            alert("Transfer Successful!");
+            toggleAI(); 
+            resultBox.style.display = "none";
+            aiStatus.innerText = "How can I help you today?";
+        });
+    }
+
+    function startRealMic() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'en-NG';
+        recognition.start();
+        recognition.onresult = function(event) {
+            micBtn.classList.remove('listening');
+            sendToBackend(event.results[0][0].transcript);
+        };
+    }
+</script>
+
+</body>
+</html>
